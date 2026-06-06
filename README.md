@@ -1,27 +1,18 @@
-# @module-federation/vite callable export repro
+# Vite Module Federation Hook Repro
 
-This repository is a minimal two-app TypeScript reproduction for a host-exposed
-React hook being wrapped by the React remote proxy in `@module-federation/vite`.
+Minimal React + TypeScript repro for an exposed hook that behaves differently with static import vs dynamic import.
 
-## Apps
+## What This Shows
 
-- `vite-host` runs on <http://localhost:5175>
-- `vite-remote` runs on <http://localhost:5176>
-
-The host exposes:
-
-- `viteViteHost/useEmployeeAccess`
-
-The host owns `useEmployeeAccess()` state through an employee dropdown. The
-remote imports that exposed hook with a normal static import and calls it during
-render.
-
-Both projects use TypeScript source, TypeScript Vite config files, strict
-`tsconfig.json` settings, and ambient declarations for federated imports.
+- `vite-host` exposes one hook: `viteViteHost/useEmployeeAccess`.
+- `vite-host` owns the hook state and renders `vite-remote` inside the provider.
+- `vite-remote` calls the exposed hook during render.
+- `npm run build` works for both apps.
+- In the browser, static import fails, while dynamic import works.
 
 ## Run
 
-Install dependencies in each app if needed:
+Install dependencies in both apps:
 
 ```sh
 cd vite-host
@@ -43,47 +34,33 @@ cd vite-remote
 npm run dev
 ```
 
-Open <http://localhost:5175>.
+Open:
 
-## Expected
+```txt
+http://localhost:5175
+```
 
-An exposed hook module should behave like the original module export:
+## Failing Case
 
-```js
+```tsx
 import { useEmployeeAccess } from 'viteViteHost/useEmployeeAccess';
 
-const { selectedEmployee } = useEmployeeAccess();
+export default function RemoteApp() {
+  const { selectedEmployee } = useEmployeeAccess();
+  return <pre>{JSON.stringify(selectedEmployee, null, 2)}</pre>;
+}
 ```
 
-The call should invoke the real host implementation and return the current
-employee access state from the host provider.
+## Working Case
 
-## Actual
-
-Because this is a React project, `@module-federation/vite` creates a remote
-proxy for remote imports. The generated proxy calls remote default exports with:
-
-```js
-React.createElement(fn, args[0])
+```ts
+const { useEmployeeAccess } = await import('viteViteHost/useEmployeeAccess');
 ```
 
-instead of:
+## Versions
 
-```js
-fn.apply(this, args)
-```
-
-That is valid for component-like default exports, but it changes normal
-callable exports such as hooks:
-
-```js
-const { selectedEmployee } = useEmployeeAccess();
-```
-
-In the browser this throws because the federated call returns `undefined`/`null`
-instead of the hook result while the remote module is proxied/pending. The build
-still succeeds.
-
-Open the browser console. The remote logs the imported `useEmployeeAccess`
-symbol, but the host-side hook implementation log does not fire before the
-remote render crashes.
+- `@module-federation/vite`: `1.16.4`
+- `vite`: `8.0.10`
+- `react`: `19.2.4`
+- `react-dom`: `19.2.4`
+- `typescript`: `5.9.3`
