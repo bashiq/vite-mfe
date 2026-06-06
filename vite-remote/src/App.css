@@ -1,0 +1,40 @@
+:root {
+  color: #17202a;
+  background: #f7f3ea;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+main {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 32px;
+}
+
+.panel {
+  background: #fffdf8;
+  border: 1px solid #dacfb9;
+  border-left: 8px solid #b25f2c;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgb(41 31 14 / 10%);
+  margin-top: 24px;
+  padding: 24px;
+}
+
+pre {
+  background: #17202a;
+  border-radius: 10px;
+  color: #f9f1dc;
+  overflow: auto;
+  padding: 14px;
+}
